@@ -67,6 +67,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ic{width:46px;height:46px;border-radius:14px;background:var(--panel);font-size:22px;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 rgba(90,30,0,.2)}
 .ic svg{width:24px;height:24px}
 /* 레벨 선택 */
+#chapNav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:none}
+#chapNav button{min-height:40px;border-radius:12px;background:var(--panel);font-family:'Black Han Sans',sans-serif;font-size:17px}
+#chapNav button.done{background:var(--blue);color:#fff}
+#chapNav button.lock{color:var(--mute);opacity:.6}
+#chapNav button.now{outline:3px solid var(--sun);outline-offset:-3px}
+@media (min-width:620px){#chapNav{grid-template-columns:repeat(13,1fr)}}
 .scrollY{flex:1;overflow-y:auto;display:grid;gap:14px;align-content:start;padding-bottom:20px;-webkit-overflow-scrolling:touch}
 .chap{background:var(--panel);border-radius:20px;padding:14px}
 .ch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -198,6 +204,7 @@ textarea.share{width:100%;margin-top:10px;font:15px/1.5 'Gowun Dodum',sans-serif
 
   <section id="vSelect" class="view" hidden>
     <header class="bar"><button class="ic" data-go="menu" aria-label="메뉴로">←</button><div class="ttl"><h2>레벨 선택</h2><small id="selStars"></small></div></header>
+    <nav id="chapNav" aria-label="장 바로 가기"></nav>
     <div id="chapList" class="scrollY"></div>
   </section>
 
@@ -251,6 +258,7 @@ textarea.share{width:100%;margin-top:10px;font:15px/1.5 'Gowun Dodum',sans-serif
   <p id="kInfo"></p>
   <div class="row">
     <button class="big primary wide" id="kSkip">다음 판 먼저 하기</button>
+    <button class="big wide" id="kEasy">편한 모드 켜기</button>
     <button class="big wide" id="kStay">더 해 볼게요</button>
   </div>
 </div></div>
@@ -349,6 +357,7 @@ const CHAPTERS = [
   { name: '모래시계', tip: '모래시계 칸은 적힌 걸음 수 안에 지나야 해요. 한 칸 갈 때마다 숫자가 줄고, 0이 되면 못 지나가요. 되돌리면 숫자도 돌아와요.', demo: ['S.E', '...', E.sandCh(2) + '..'] },
 ];
 const BTN = ['#ffb400', '#ff4f9a'], BTN_D = ['#c98200', '#c22a6c'], PORT = { p: '#13b3c6', q: '#8a55ff' };
+// f(t): [색상, 채도, 밝기 더하기]. deep: 밝은 화면에서 칠한 칸을 더 진하게(모래시계 칸과 헷갈리지 않게)
 const BRUSHES = [
   { id: 'basic', name: '푸른 붓', need: 0, f: t => [232 - 74 * t, 88] },
   { id: 'sunset', name: '노을', need: 20, f: t => [(390 - 75 * t) % 360, 92] },
@@ -356,6 +365,9 @@ const BRUSHES = [
   { id: 'rainbow', name: '무지개', need: 100, f: t => [(t * 330) % 360, 86] },
   { id: 'neon', name: '네온', need: 170, f: t => [(290 + 170 * t) % 360, 100] },
   { id: 'ink', name: '먹물', need: 250, f: t => [220, 10], ink: true },
+  { id: 'blossom', name: '벚꽃', need: 300, f: t => [348 - 26 * t, 80, 8 + 5 * Math.sin(t * 19)] },
+  { id: 'gold', name: '황금', need: 400, f: t => [43 + 4 * Math.sin(t * 25), 96, -7 + 6 * Math.sin(t * 25)], deep: 13 },
+  { id: 'aurora', name: '오로라', need: 500, f: t => [150 + 150 * t, 82, 6 * Math.sin(t * 19)] },
 ];
 const CHARS = [
   { id: 'sun', name: '동글이', need: 0 }, { id: 'cat', name: '고양이', need: 30 }, { id: 'ghost', name: '유령', need: 80 },
@@ -363,6 +375,7 @@ const CHARS = [
 ];
 const FXS = [
   { id: 'spark', name: '불꽃', need: 0 }, { id: 'stars', name: '별비', need: 40 }, { id: 'hearts', name: '하트', need: 120 }, { id: 'confetti', name: '색종이', need: 200 },
+  { id: 'bubbles', name: '비눗방울', need: 350 }, { id: 'fireworks', name: '폭죽', need: 450 },
 ];
 
 // ---------- 저장 ----------
@@ -391,14 +404,14 @@ pair(CHAPTERS, ['name', 'tip'], [
   ['Grand Finale', 'Every tile, old and new, all mixed together. Can you escape them all?'],
   ['Hourglass', 'Reach an hourglass tile within the number of steps shown. It drops by one each step, and at 0 the tile is closed. Undo brings the steps back.'],
 ]);
-pair(BRUSHES, ['name'], [['Blue'], ['Sunset'], ['Sprout'], ['Rainbow'], ['Neon'], ['Ink']]);
+pair(BRUSHES, ['name'], [['Blue'], ['Sunset'], ['Sprout'], ['Rainbow'], ['Neon'], ['Ink'], ['Blossom'], ['Gold'], ['Aurora']]);
 pair(CHARS, ['name'], [['Sunny'], ['Cat'], ['Ghost'], ['Jelly'], ['Robot']]);
-pair(FXS, ['name'], [['Sparks'], ['Star Rain'], ['Hearts'], ['Confetti']]);
+pair(FXS, ['name'], [['Sparks'], ['Star Rain'], ['Hearts'], ['Confetti'], ['Bubbles'], ['Fireworks']]);
 // 바뀌지 않는 화면 글: HTML에는 한국어로 적고 여기서 짝을 찾는다
 const EN = {
   '한 붓 탈출': 'One Stroke Escape', '모든 칸을 딱 한 번씩, 손 떼지 말고 출구까지': 'Every tile once, in one stroke, to the exit',
   '이어하기': 'Continue', '레벨 선택': 'Levels', '오늘의 퍼즐': 'Daily Puzzle', '무한 모드': 'Endless', '타임어택': 'Time Attack', '꾸미기 · 업적': 'Styles · Awards', '꾸미기': 'Styles', '업적': 'Awards', '설정': 'Settings',
-  '메뉴로': 'Back to menu', '이전 달': 'Previous month', '다음 달': 'Next month', '뒤로': 'Back',
+  '메뉴로': 'Back to menu', '장 바로 가기': 'Jump to chapter', '이전 달': 'Previous month', '다음 달': 'Next month', '뒤로': 'Back',
   '놓친 날의 퍼즐도 풀 수 있어요. 연속 기록에는 그날 푼 퍼즐만 들어가요.': 'You can still play days you missed. Only puzzles solved on their own day count toward your streak.',
   '월요일은 가볍게, 일요일로 갈수록 어려워져요': 'Easy on Mondays, harder toward Sunday',
   '지운 길 되살리기': 'Restore path', '되돌리기': 'Undo', '처음부터': 'Restart', '다시 하기': 'Replay', '언어': 'Language',
@@ -406,7 +419,7 @@ const EN = {
   '진동': 'Vibration', '칸을 채울 때 짧게 떨려요(지원 기기만)': 'A light buzz per tile (if supported)',
   '색약 모드': 'Color-blind mode', '버튼·문·포털을 색 말고 모양으로도 구분해요': 'Marks buttons, doors and portals with shapes too',
   '편한 모드': 'Easy mode', '더는 채울 수 없게 된 칸을 빨갛게 알려 줘요. 켜고 깬 판은 별 최대 2개': "Marks tiles you can no longer fill in red. Up to 2 stars while it's on",
-  '잘 안 풀리나요?': 'Tricky one?', '다음 판 먼저 하기': 'Skip for now', '더 해 볼게요': 'Keep trying',
+  '잘 안 풀리나요?': 'Tricky one?', '다음 판 먼저 하기': 'Skip for now', '더 해 볼게요': 'Keep trying', '편한 모드 켜기': 'Turn on Easy mode',
   '그만할까요?': 'Quit this run?', '계속하기': 'Keep playing', '그만하고 메뉴로': 'Quit to menu',
   '잠깐 멈췄어요': 'Paused', '자리를 비운 동안 시간은 흐르지 않았어요.': 'The clock stopped while you were away.', '이어서 하기': 'Resume',
   '칸 설명 다시 보기': 'Tile guide', '칸 설명': 'Tile Guide', '새로운 칸을 만나면 여기에 더해져요': 'New tiles appear here as you meet them',
@@ -599,11 +612,18 @@ function symbol(c, k, x, y, r, col) { // 색약 모드 모양: 0 동그라미 1 
   c.closePath(); c.fill();
 }
 function brushCol(k, T, kind) { // kind: line | full | part
-  const b = byId(BRUSHES, S.skin.brush), [h, s] = b.f(k / Math.max(1, T - 1)), pl = pal();
+  const b = byId(BRUSHES, S.skin.brush), [h, s, l = 0] = b.f(k / Math.max(1, T - 1)), pl = pal();
   if (b.ink) return kind === 'line' ? (DARK ? '#e9e2dc' : '#2a2a33') : kind === 'full' ? (DARK ? '#3a3a42' : '#d9d9de') : (DARK ? '#45403c' : '#ececf0');
-  if (kind === 'line') return `hsl(${h} ${s}% ${pl.lineL}%)`;
-  if (kind === 'full') return `hsl(${h} ${pl.fillS}% ${pl.fillL}%)`;
+  if (kind === 'line') return `hsl(${h} ${s}% ${pl.lineL + l}%)`;
+  if (kind === 'full') return `hsl(${h} ${pl.fillS}% ${pl.fillL - (DARK ? 0 : b.deep || 0)}%)`;
   return `hsl(${h} ${pl.fillS - 20}% ${DARK ? pl.fillL - 8 : 95}%)`;
+}
+// 완성 효과의 움직임: [아래로 끌리는 힘, 사라지는 빠르기, 느려지는 정도]
+const FX_MOVE = { stars: [0.02, 0.01, 0.985], bubbles: [-0.012, 0.011, 0.985], fireworks: [0.05, 0.017, 0.955] }, FX_BASE = [0.16, 0.016, 0.985];
+function bubble(c, x, y, r, h) {
+  c.fillStyle = `hsla(${h} 95% 80% / .55)`; c.strokeStyle = `hsl(${h} 75% 62%)`; c.lineWidth = Math.max(1.2, r * 0.17);
+  c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.2, 0, 7); c.fill();
 }
 // ---------- 그림 파일 (img/) — 못 불러오면 아래 코드 그림을 그대로 쓴다 ----------
 const IMG = {};
@@ -718,7 +738,17 @@ class Board {
   }
   burst(i) {
     this.pt = 0;
-    const [x, y] = this.center(i), fx = S.skin.fx;
+    const [x, y] = this.center(i), fx = S.skin.fx, s = this.s;
+    if (fx === 'bubbles') { // 판 아래쪽에서 둥실 떠오른다
+      for (let k = 0; k < 30; k++) this.parts.push({ x: x + (Math.random() - 0.5) * s * 6, y: y + Math.random() * s * 1.5, vx: (Math.random() - 0.5) * 1.4, vy: -1 - Math.random() * 3.2, life: 1, r: s * (0.1 + Math.random() * 0.17), kind: fx, rot: 0, vr: 0, c: k * 47 % 360, wait: Math.random() * 18 });
+      return;
+    }
+    if (fx === 'fireworks') { // 세 발이 차례로 터진다
+      [[x, y, 0], [this.cw * 0.28, this.chh * 0.3, 14], [this.cw * 0.72, this.chh * 0.22, 28]].forEach(([X, Y, wait], n) => {
+        for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, v = s * (k % 2 ? 0.17 : 0.105); this.parts.push({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, r: 2.4 + s * 0.04, kind: fx, rot: 0, vr: 0, c: `hsl(${[350, 285, 200][n] + (k % 2 ? 0 : 60)} 95% 55%)`, wait }); }
+      });
+      return;
+    }
     for (let k = 0; k < 50; k++) {
       const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 5;
       const p = { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.5, life: 1, r: 2 + Math.random() * 3.5, kind: fx, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 };
@@ -806,10 +836,14 @@ class Board {
       const f = this.pt ? Math.min(3, Math.max(0, now - this.pt) * 0.06) : 1; this.pt = now;
       this.parts = this.parts.filter(p => p.life > 0);
       for (const p of this.parts) {
-        p.x += p.vx * f; p.y += p.vy * f; p.vy += (p.kind === 'stars' ? 0.02 : 0.16) * f; p.vx *= 0.985 ** f; p.life -= (p.kind === 'stars' ? 0.01 : 0.016) * f; p.rot += p.vr * f;
+        if (p.wait > 0) { p.wait -= f; continue; }
+        const [ga, fade, drag] = FX_MOVE[p.kind] || FX_BASE;
+        p.x += p.vx * f; p.y += p.vy * f; p.vy += ga * f; p.vx *= drag ** f; if (p.kind === 'fireworks') p.vy *= drag ** f; p.life -= fade * f; p.rot += p.vr * f;
         c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.c;
         c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
-        if (p.kind === 'confetti') c.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+        if (p.kind === 'bubbles') bubble(c, 0, 0, p.r, p.c);
+        else if (p.kind === 'fireworks') { c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-p.vx * 3, -p.vy * 3); c.strokeStyle = '#fff'; c.lineWidth = p.r * 1.8; c.stroke(); c.strokeStyle = p.c; c.lineWidth = p.r; c.stroke(); }
+        else if (p.kind === 'confetti') c.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
         else if (p.kind === 'hearts') { const q = p.r * 0.9; c.beginPath(); c.moveTo(0, q * 0.9); c.bezierCurveTo(-q * 1.6, -q * 0.2, -q * 0.6, -q * 1.4, 0, -q * 0.5); c.bezierCurveTo(q * 0.6, -q * 1.4, q * 1.6, -q * 0.2, 0, q * 0.9); c.fill(); }
         else if (p.kind === 'stars') { c.beginPath(); for (let k = 0; k < 10; k++) { const rr = k % 2 ? p.r * 0.45 : p.r; c.lineTo(Math.cos(k * Math.PI / 5) * rr, Math.sin(k * Math.PI / 5) * rr); } c.fill(); }
         else { c.beginPath(); c.arc(0, 0, p.r, 0, 7); c.fill(); }
@@ -949,6 +983,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 function renderMenu() {
   const all = allSolved(), h = all ? huntAt() : 0, k = all && h >= 0 ? h : nextK(), f = flat[k];
   $('contLbl').textContent = h < 0 ? tr('모든 판 별 3개!', 'All 3 stars!') : all && !hasRun(f.id, f.L.g) ? tr(`별 모으기 · ${f.c + 1}-${f.l + 1}`, `Get 3 stars · ${f.c + 1}-${f.l + 1}`) : `${f.c + 1}-${f.l + 1} ${hasRun(f.id, f.L.g) ? tr('풀던 판', 'In progress') : CHAPTERS[f.c].name}`;
+  $('bContinue').firstChild.data = (starTotal() || hasRun(f.id, f.L.g) ? tr('이어하기', 'Continue') : tr('시작하기', 'Start')) + ' ';
   $('starLbl').textContent = `★ ${starTotal()} / ${flat.length * 3}`;
   const t = today(), dd = S.daily.done[t];
   $('dailyLbl').textContent = hasRun('day-' + t, dailyGrid(t)) ? tr('풀던 판 이어하기', 'Resume puzzle') : dd ? tr(`완료 · 연속 ${S.daily.streak}일`, `Done · ${S.daily.streak}-day streak`) : (S.daily.streak && S.daily.last === dayBefore(t) ? tr(`연속 ${S.daily.streak}일 이어가기`, `Keep your ${S.daily.streak}-day streak`) : tr('매일 새 판', 'A new one every day'));
@@ -964,8 +999,16 @@ function renderSelect() {
     return `<section class="chap"><div class="ch-h"><h3>${c + 1}. ${CHAPTERS[c].name}${badge}</h3><span>★ ${got} / ${ch.length * 3}</span></div><div class="lv">${btns}</div></section>`;
   }).join('');
   $('selStars').textContent = `${tr('별', 'Stars')} ${starTotal()} / ${flat.length * 3}`;
+  $('chapNav').innerHTML = LV.map((ch, c) => {
+    const base = flat.findIndex(f => f.c === c), done = ch.every((L, l) => solved(base + l)), open = isOpen(base);
+    return `<button data-c="${c}" class="${done ? 'done' : open ? '' : 'lock'} ${flat[nk].c === c && !done ? 'now' : ''}" aria-label="${c + 1}. ${CHAPTERS[c].name}${done ? tr(', 완료', ', done') : open ? '' : tr(', 잠김', ', locked')}">${c + 1}</button>`;
+  }).join('');
   const nb = $('chapList').querySelector('.next'); if (nb) nb.scrollIntoView({ block: 'center' });
 }
+$('chapNav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  sfx.click(); const L = $('chapList'); L.scrollTop += L.children[b.dataset.c].getBoundingClientRect().top - L.getBoundingClientRect().top;
+});
 $('chapList').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b && !b.disabled) { sfx.click(); startLevel(+b.dataset.k); } });
 
 // 꾸미기·업적
@@ -980,12 +1023,14 @@ function renderCollect() {
   }
   const sec = (title, arr, key, inner) => `<section class="chap"><div class="ch-h"><h3>${title}</h3></div><div class="skins">${arr.map(it => { const open = tot >= it.need; return `<button class="skin ${S.skin[key] === it.id ? 'on' : ''}" data-key="${key}" data-id="${it.id}" ${open ? '' : 'disabled'}>${inner(it)}<span>${it.name}</span><small>${open ? (S.skin[key] === it.id ? tr('사용 중', 'In use') : tr('고르기', 'Use')) : '★ ' + it.need + tr(' 필요', ' needed')}</small></button>`; }).join('')}</div></section>`;
   $('colBody').innerHTML =
-    sec(tr('붓 색', 'Brush color'), BRUSHES, 'brush', b => `<i class="sw" style="background:linear-gradient(90deg,${[0, 0.25, 0.5, 0.75, 1].map(t => b.ink ? (t < .5 ? '#2a2a33' : '#55555f') : `hsl(${b.f(t)[0]} ${b.f(t)[1]}% 52%)`).join(',')})"></i>`) +
+    sec(tr('붓 색', 'Brush color'), BRUSHES, 'brush', b => `<i class="sw" style="background:linear-gradient(90deg,${Array.from({ length: 21 }, (_, k) => k / 20).map(t => b.ink ? (t < .5 ? '#2a2a33' : '#55555f') : `hsl(${b.f(t)[0]} ${b.f(t)[1]}% ${52 + (b.f(t)[2] || 0)}%)`).join(',')})"></i>`) +
     sec(tr('주인공', 'Character'), CHARS, 'char', ch => `<span class="pv"><canvas data-char="${ch.id}" width="88" height="88"></canvas></span>`) +
     sec(tr('완성 효과', 'Finish effect'), FXS, 'fx', f => `<span class="pv"><canvas data-fx="${f.id}" width="88" height="88"></canvas></span>`);
   $('colBody').querySelectorAll('canvas[data-char]').forEach(cv => { const c = cv.getContext('2d'); c.scale(2, 2); drawChar(c, 22, 25, 13, cv.dataset.char, 2, 500, true); });
   $('colBody').querySelectorAll('canvas[data-fx]').forEach(cv => {
     const c = cv.getContext('2d'); c.scale(2, 2); const id = cv.dataset.fx;
+    if (id === 'bubbles') { [[13, 30, 8, 190], [30, 24, 6, 300], [20, 11, 5, 50], [34, 9, 3, 130], [33, 37, 4, 220]].forEach(b => bubble(c, ...b)); return; }
+    if (id === 'fireworks') { c.lineCap = 'round'; c.lineWidth = 2.6; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, q = k % 2 ? 18 : 12; c.strokeStyle = `hsl(${k % 2 ? 335 : 45} 100% 62%)`; c.beginPath(); c.moveTo(22 + Math.cos(a) * 6, 22 + Math.sin(a) * 6); c.lineTo(22 + Math.cos(a) * q, 22 + Math.sin(a) * q); c.stroke(); } return; }
     for (let k = 0; k < 9; k++) {
       const x = 8 + (k * 13) % 30, y = 8 + ((k * 7) % 28);
       c.fillStyle = id === 'hearts' ? '#ff4f7b' : id === 'confetti' ? `hsl(${k * 40} 90% 58%)` : id === 'stars' ? '#ffb800' : (k % 3 ? '#2fb4e0' : '#ffd23f');
@@ -1069,10 +1114,14 @@ function startLevel(k, hunt) { // hunt: 별 모으기로 들어온 판
 }
 // 레벨 밖의 모드에서 아직 못 배운 칸이 나오면 시작 전에 알려 준다. 't3'처럼 따로 적어 두어 그 장에 처음 갈 때의 설명은 그대로 나온다
 const TILE_CH = { 2: 2, '^': 3, '>': 3, v: 3, '<': 3, a: 4, b: 4, A: 4, B: 4, k: 5, L: 5, u: 7, w: 7, x: 7, y: 7, z: 7, p: 8, q: 8, h: 9, i: 10 };
+function newTiles(chars) { // 아직 못 배운 칸의 장 번호
+  const need = new Set();
+  for (const c of chars) if (c in TILE_CH) need.add(TILE_CH[c]);
+  return [...need].filter(c => !S.seen[c] && !S.seen['t' + c]).sort((a, b) => a - b);
+}
 function introNew(P) {
-  const need = new Set([0]);
-  for (const c of P.ch) if (c in TILE_CH) need.add(TILE_CH[c]);
-  const list = [...need].filter(c => !S.seen[c] && !S.seen['t' + c]).sort((a, b) => a - b);
+  const list = newTiles(P.ch);
+  if (!S.seen[0] && !S.seen.t0) list.unshift(0);
   if (list.length) intro(list, true);
 }
 const fromPool = (idx, t) => E.transform(POOL[idx][0], t);
@@ -1104,7 +1153,8 @@ function renderDaily() {
   const st = S.daily.done[t] || 0, run = hasRun('day-' + t, dailyGrid(t)), now = streakNow();
   $('dSum').textContent = tr(`연속 ${now}일 · 최고 ${S.daily.best}일 · 모두 ${Object.keys(S.daily.done).length}일 완료`, `Streak ${now} · Best ${S.daily.best} · ${Object.keys(S.daily.done).length} solved`);
   $('dPlayT').textContent = run ? tr('이어서 풀기', 'Resume') : st ? tr('다시 풀기', 'Play again') : tr('오늘 퍼즐 풀기', "Play today's");
-  $('dPlayS').textContent = st ? `${mdOf(t)} ${'★'.repeat(st)}${'☆'.repeat(3 - st)}` : mdOf(t);
+  const nw = st || run ? 0 : newTiles(dailyGrid(t).join('')).length;
+  $('dPlayS').textContent = st ? `${mdOf(t)} ${'★'.repeat(st)}${'☆'.repeat(3 - st)}` : mdOf(t) + (nw ? tr(` · 처음 보는 칸 ${nw}가지`, ` · ${plural(nw, 'new tile')}`) : '');
   const [y, m] = calM.split('-').map(Number), days = new Date(y, m, 0).getDate();
   let html = tr('일월화수목금토', 'SMTWTFS').split('').map(d => `<span aria-hidden="true">${d}</span>`).join('');
   for (let d = 1; d <= days; d++) {
@@ -1163,10 +1213,17 @@ function startTime() {
   show('game');
   nextTimePuzzle();
 }
+// 배운 칸만 있는 판을 먼저 고른다. 비슷한 난이도에 없으면 범위를 조금씩 넓히고, 그래도 없으면 새 칸이 나온다
+function pickTime(L, c) {
+  const known = i => !newTiles(POOL[i][0].join('')).length, used = new Set(G.used);
+  const count = w => { let n = 0; for (let i = Math.max(0, c - w); i <= Math.min(L - 1, c + w); i++) if (!used.has(i) && known(i)) n++; return n; };
+  let w = 3; while (w < 60 && count(w) < 3) w += 3;
+  return E.pickNear(L, c, count(w) ? w : 3, G.used, Math.random, known);
+}
 let time1 = null; // 첫 판. 시계가 가기 전에 나갔다 와도 같은 판이라 쉬운 판을 고를 수 없다
 function nextTimePuzzle() {
   const L = POOL.length, q = Math.min(0.9, 0.03 + G.solved * 0.05);
-  const { idx, rot } = !G.end && time1 || { idx: L ? E.pickNear(L, Math.round(q * (L - 1)), 3, G.used, Math.random) : 0, rot: Math.floor(Math.random() * 8) };
+  const { idx, rot } = !G.end && time1 || { idx: L ? pickTime(L, Math.round(q * (L - 1))) : 0, rot: Math.floor(Math.random() * 8) };
   if (!G.end) time1 = { idx, rot };
   G.used.push(idx);
   const P = E.parse(L ? fromPool(idx, rot) : flat[Math.floor(Math.random() * flat.length)].L.g);
@@ -1249,7 +1306,7 @@ function blocked(why, c) {
 // 마지막 한 걸음(얼음·포털로 묶인 칸 포함)이 시작된 위치
 function groupStart() { const P = G.P, path = B.path; let j = path.length - 1; do { j--; } while (j > 0 && E.passThrough(P, path[j], path[j + 1])); return j; }
 function countUndo() { if (!G.lastErase) { G.undos++; G.lastErase = true; G.fails = (G.fails || 0) + 1; } }
-// 레벨·무한 모드에서 많이 되돌렸으면(10번, 30번째) 손을 뗀 뒤 한 번씩 건너뛰기(무한은 다른 판으로 바꾸기)를 권한다. 「처음부터」를 눌러도 이어서 센다
+// 레벨·무한 모드에서 많이 되돌렸으면(10번, 30번째) 손을 뗀 뒤 한 번씩 건너뛰기(무한은 다른 판으로 바꾸기)를 권한다. 「처음부터」는 한 판을 통째로 다시 하는 것이라 2번으로 센다
 const STUCK_AT = [10, 30];
 function offerSkip() {
   const end = G.mode === 'endless';
@@ -1263,8 +1320,11 @@ function offerSkip() {
     : can ? tr(`힌트를 보거나, 이 판을 남겨 두고 다음 판부터 해도 돼요. 못 푼 판은 ${SKIP_MAX}개까지 남겨 둘 수 있어요.`, `Try a hint, or leave this one and come back later. You can leave up to ${SKIP_MAX} puzzles unsolved.`)
     : tr('막히면 힌트를 눌러 보세요.', 'If you get stuck, try a hint.'));
   $('kSkip').textContent = end ? tr('다른 판으로 바꾸기', 'Swap puzzle') : tr('다음 판 먼저 하기', 'Skip for now');
+  if (!S.easy) $('kInfo').textContent += tr(' 편한 모드를 켜면 더는 채울 수 없게 된 칸을 빨갛게 알려 줘요(별 최대 2개).', ' Easy mode marks tiles you can no longer fill in red (up to 2 stars).');
+  $('kEasy').hidden = !!S.easy;
   $('kSkip').hidden = !can; $('mStuck').hidden = false;
 }
+$('kEasy').addEventListener('click', () => { sfx.click(); $('mStuck').hidden = true; S.easy = 1; G.easyUsed = true; persist(); changed(); head(); toast(tr('편한 모드를 켰어요. 설정에서 끌 수 있어요', 'Easy mode is on. Turn it off in Settings'), 2400); });
 $('kStay').addEventListener('click', () => { sfx.click(); $('mStuck').hidden = true; });
 $('kSkip').addEventListener('click', () => { sfx.click(); $('mStuck').hidden = true;
   if (G.mode === 'endless') { dropRun(); S.endless.g = null; startEndless(); toast(tr('다른 판으로 바꿨어요', 'Here is a new puzzle')); return; }
@@ -1341,7 +1401,7 @@ function stepToward(t) {
 // 포인터
 const cv = $('cv');
 let dragging = false;
-// 긋고 있는 손가락 하나만 따른다. 주인공과 떨어진 칸을 누른 손가락(loose, 폰을 쥔 엄지 등)은 다른 손가락에 자리를 내준다
+// 긋고 있는 손가락 하나만 따른다. 주인공과 떨어진 칸을 누른 손가락(loose, 폰을 쥔 엄지 등)은 주인공에 닿을 때까지 긋지 않고, 다른 손가락에 자리를 내준다
 let dragId = -1, loose = false;
 const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.addEventListener('pointerdown', e => {
@@ -1366,7 +1426,8 @@ cv.addEventListener('pointermove', e => {
     const [x, y] = pt(ev), c = B.cellAt(x, y, 0.8);
     if (c < 0) continue;
     if (G.guard) { if (G.guard.has(c)) continue; G.guard = null; }
-    const n = B.path.length; stepToward(c); if (B.path.length !== n) loose = false;
+    if (loose) { if (c !== B.path[B.path.length - 1]) continue; loose = false; }
+    stepToward(c);
   }
 });
 const endDrag = e => { if (e.pointerId !== dragId) return; dragId = -1; dragging = false; offerSkip(); };
@@ -1384,16 +1445,20 @@ const stopHold = () => { clearTimeout(holdT); clearInterval(holdI); };
 undoBtn.addEventListener('pointerdown', e => { audioInit(); if (G.done || !G.P) return; e.preventDefault(); eraseOne(); holdT = setTimeout(() => { holdI = setInterval(() => { if (!eraseOne()) stopHold(); }, 70); }, 320); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => undoBtn.addEventListener(t, () => { stopHold(); offerSkip(); }));
 undoBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); eraseOne(); } });
-// 처음부터: 되돌리기 횟수를 지우고 새로 도전한다. 본 힌트는 판을 깰 때까지 남는다
+// 처음부터: 되돌리기 1회로 센다(되돌린 직후면 더 세지 않는다). 횟수와 본 힌트는 판을 깰 때까지 남고, 깬 뒤 「다시 하기」로 새로 도전한다
 function reset() {
-  if (G.done || !G.P || (B.path.length < 2 && !G.undos)) return;
+  if (G.done || !G.P || (B.path.length < 2 && !(G.easyUsed && !S.easy))) return;
   const from = B.path[B.path.length - 1];
+  if (B.path.length > REDO_MIN) G.fails = (G.fails || 0) + 1; // countUndo와 더해 2번
   if (!G.redo && B.path.length > REDO_MIN) setRedo(keepRedo());
-  Object.assign(G, { undos: 0, lastErase: false, hintArm: -1e4, easyUsed: !!S.easy, guard: null });
+  const had = G.undos; if (B.path.length > 1) countUndo();
+  Object.assign(G, { hintArm: -1e4, easyUsed: !!S.easy, guard: null });
   B.ghost = null;
   if (B.path.length > 1) { B.path.length = 1; B.sync(); B.moved(from); }
   sfx.erase(); changed();
   if (G.hints) toast(tr(`힌트를 본 판이라 별은 최대 ${G.hints > 1 ? 1 : 2}개예요`, `Hint used, so up to ${plural(G.hints > 1 ? 1 : 2, 'star')}`));
+  else if (G.mode !== 'time' && had === G.par3 && G.undos > had) toast(tr('「처음부터」도 되돌리기 1회예요. 깬 뒤 「다시 하기」로 별 3개에 도전해요', 'Restart counts as 1 undo. Clear it, then Replay for 3 stars'), 2800);
+  offerSkip();
 }
 $('bRedo').addEventListener('click', () => { audioInit(); revive(); });
 $('bReset').addEventListener('click', () => { audioInit(); reset(); });
@@ -1446,8 +1511,20 @@ function win() {
   const after = starTotal(), unl = [...BRUSHES, ...CHARS, ...FXS].filter(it => it.need > before && it.need <= after).map(it => it.name);
   if (unl.length) setTimeout(() => news(tr('새 꾸미기 해금: ', 'New style unlocked: ') + unl.join(', ') + tr(' (꾸미기 · 업적)', ''), 2800), 2200);
   const g = G; // 창이 뜨기 전에 나가거나 다른 판을 시작했으면 띄우지 않는다
-  setTimeout(() => { if (G === g && cur === 'game') showClear(); }, Math.min(1500, 380 + B.path.length * 24) + 300);
+  G.clearT = setTimeout(() => { if (G === g) openClear(); }, Math.min(1500, 380 + B.path.length * 24) + 300);
 }
+let clearAt = 0;
+function openClear() {
+  if (!G.clearT) return;
+  clearTimeout(G.clearT); G.clearT = 0;
+  if (cur === 'game') { clearAt = performance.now(); showClear(); }
+}
+// 깬 뒤 판을 새로 누르면 기다리지 않고 결과를 연다. 마지막 칸까지 그은 손가락을 떼는 것은 누른 것으로 치지 않는다
+let tapDone = false;
+$('cv').addEventListener('pointerdown', () => { tapDone = !!(G.done && G.clearT); }, true); // 마지막 칸을 톡 눌러 깬 것과 구별하려고 긋기보다 먼저 본다
+$('cv').addEventListener('click', () => { if (tapDone) openClear(); tapDone = false; });
+// 연달아 누르다가 막 뜬 창의 버튼까지 누르지 않게 한다
+$('mClear').addEventListener('click', e => { if (performance.now() - clearAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
 function shareText() {
   if (G.mode === 'time') return tr(`한 붓 탈출 · 타임어택\n3분 동안 ${G.solved}판 탈출! (최고 ${S.time.best}판)`, `One Stroke Escape · Time Attack\n${G.solved} solved in 3 minutes! (Best: ${S.time.best})`);
   const t = G.date;
