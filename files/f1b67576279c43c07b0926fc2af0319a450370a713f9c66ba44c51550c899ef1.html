@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://shinwb.github.io/one-stroke-escape-ota/; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한 붓 탈출</title>
 <meta name="claude:search" content="손가락으로 길을 그어 격자의 모든 칸을 딱 한 번씩 지나 출구로 탈출하는 한 붓 그리기 퍼즐 게임입니다. 두 번 밟는 칸, 화살표, 버튼과 문, 열쇠, 번호 칸, 포털, 교차 다리, 얼음, 모래시계가 장마다 더해지는 13장 174레벨에 오늘의 퍼즐, 무한 모드, 3분 타임어택, 업적과 붓·캐릭터 꾸미기가 있습니다. 주황 바탕 위 하얀 타일을 붓 자국으로 칠해 나가는 밝은 스타일이며, 해밀턴 경로 퍼즐이나 원라인 퍼즐과 비슷합니다.">
@@ -67,6 +68,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ic{width:46px;height:46px;border-radius:14px;background:var(--panel);font-size:22px;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 rgba(90,30,0,.2)}
 .ic svg{width:24px;height:24px}
 /* 레벨 선택 */
+#chapNav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:none}
+#chapNav button{min-height:40px;border-radius:12px;background:var(--panel);font-family:'Black Han Sans',sans-serif;font-size:17px}
+#chapNav button.done{background:var(--blue);color:#fff}
+#chapNav button.lock{color:var(--mute);opacity:.6}
+#chapNav button.now{outline:3px solid var(--sun);outline-offset:-3px}
+@media (min-width:620px){#chapNav{grid-template-columns:repeat(13,1fr)}}
 .scrollY{flex:1;overflow-y:auto;display:grid;gap:14px;align-content:start;padding-bottom:20px;-webkit-overflow-scrolling:touch}
 .chap{background:var(--panel);border-radius:20px;padding:14px}
 .ch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -198,6 +205,7 @@ textarea.share{width:100%;margin-top:10px;font:15px/1.5 'Gowun Dodum',sans-serif
 
   <section id="vSelect" class="view" hidden>
     <header class="bar"><button class="ic" data-go="menu" aria-label="메뉴로">←</button><div class="ttl"><h2>레벨 선택</h2><small id="selStars"></small></div></header>
+    <nav id="chapNav" aria-label="장 바로 가기"></nav>
     <div id="chapList" class="scrollY"></div>
   </section>
 
@@ -332,7 +340,7 @@ textarea.share{width:100%;margin-top:10px;font:15px/1.5 'Gowun Dodum',sans-serif
 <script src="engine.js"></script>
 <script>
 {
-const E = window.OSE, LV = window.OSE_LEVELS, POOL = window.OSE_POOL || [];
+const E = window.OSE, LV = window.OSE_LEVELS, PL = E.makePool(window.OSE_POOL || [], window.OSE_POOL2), POOL = PL.list;
 const $ = id => document.getElementById(id);
 const CHAPTERS = [
   { name: '첫 붓', tip: '노란 친구를 끌어서 길을 그려요. 모든 칸을 한 번씩 지나 출구(문)로 들어가면 탈출! 지나온 길로 되짚으면 지워져요.', demo: ['S..', 'E..'] },
@@ -404,7 +412,7 @@ pair(FXS, ['name'], [['Sparks'], ['Star Rain'], ['Hearts'], ['Confetti'], ['Bubb
 const EN = {
   '한 붓 탈출': 'One Stroke Escape', '모든 칸을 딱 한 번씩, 손 떼지 말고 출구까지': 'Every tile once, in one stroke, to the exit',
   '이어하기': 'Continue', '레벨 선택': 'Levels', '오늘의 퍼즐': 'Daily Puzzle', '무한 모드': 'Endless', '타임어택': 'Time Attack', '꾸미기 · 업적': 'Styles · Awards', '꾸미기': 'Styles', '업적': 'Awards', '설정': 'Settings',
-  '메뉴로': 'Back to menu', '이전 달': 'Previous month', '다음 달': 'Next month', '뒤로': 'Back',
+  '메뉴로': 'Back to menu', '장 바로 가기': 'Jump to chapter', '이전 달': 'Previous month', '다음 달': 'Next month', '뒤로': 'Back',
   '놓친 날의 퍼즐도 풀 수 있어요. 연속 기록에는 그날 푼 퍼즐만 들어가요.': 'You can still play days you missed. Only puzzles solved on their own day count toward your streak.',
   '월요일은 가볍게, 일요일로 갈수록 어려워져요': 'Easy on Mondays, harder toward Sunday',
   '지운 길 되살리기': 'Restore path', '되돌리기': 'Undo', '처음부터': 'Restart', '다시 하기': 'Replay', '언어': 'Language',
@@ -992,8 +1000,16 @@ function renderSelect() {
     return `<section class="chap"><div class="ch-h"><h3>${c + 1}. ${CHAPTERS[c].name}${badge}</h3><span>★ ${got} / ${ch.length * 3}</span></div><div class="lv">${btns}</div></section>`;
   }).join('');
   $('selStars').textContent = `${tr('별', 'Stars')} ${starTotal()} / ${flat.length * 3}`;
+  $('chapNav').innerHTML = LV.map((ch, c) => {
+    const base = flat.findIndex(f => f.c === c), done = ch.every((L, l) => solved(base + l)), open = isOpen(base);
+    return `<button data-c="${c}" class="${done ? 'done' : open ? '' : 'lock'} ${flat[nk].c === c && !done ? 'now' : ''}" aria-label="${c + 1}. ${CHAPTERS[c].name}${done ? tr(', 완료', ', done') : open ? '' : tr(', 잠김', ', locked')}">${c + 1}</button>`;
+  }).join('');
   const nb = $('chapList').querySelector('.next'); if (nb) nb.scrollIntoView({ block: 'center' });
 }
+$('chapNav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  sfx.click(); const L = $('chapList'); L.scrollTop += L.children[b.dataset.c].getBoundingClientRect().top - L.getBoundingClientRect().top;
+});
 $('chapList').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b && !b.disabled) { sfx.click(); startLevel(+b.dataset.k); } });
 
 // 꾸미기·업적
@@ -1095,17 +1111,19 @@ function startLevel(k, hunt) { // hunt: 별 모으기로 들어온 판
   S.at = f.id; persist();
   show('game');
   setupGame(P, () => `${f.c + 1}-${f.l + 1}`, () => `${CHAPTERS[f.c].name} · ${rule3(P)}`);
-  if (!S.seen[f.c]) intro([f.c]);
+  if (f.c === 1 ? !S.seen[1] && !S.seen.t1 : !S.seen[f.c]) intro([f.c]);
+  else if (!f.c && !S.seen[1] && !S.seen.t1 && f.L.g.join('').includes('#')) intro([1], true); // 구멍은 1장부터 나온다
 }
 // 레벨 밖의 모드에서 아직 못 배운 칸이 나오면 시작 전에 알려 준다. 't3'처럼 따로 적어 두어 그 장에 처음 갈 때의 설명은 그대로 나온다
 const TILE_CH = { 2: 2, '^': 3, '>': 3, v: 3, '<': 3, a: 4, b: 4, A: 4, B: 4, k: 5, L: 5, u: 7, w: 7, x: 7, y: 7, z: 7, p: 8, q: 8, h: 9, i: 10 };
+const tileCh = c => c.charCodeAt(0) >= 0x100 ? 12 : TILE_CH[c]; // 모래시계는 남은 걸음 수마다 글자가 다르다
 function newTiles(chars) { // 아직 못 배운 칸의 장 번호
   const need = new Set();
-  for (const c of chars) if (c in TILE_CH) need.add(TILE_CH[c]);
+  for (const c of chars) if (tileCh(c)) need.add(tileCh(c));
   return [...need].filter(c => !S.seen[c] && !S.seen['t' + c]).sort((a, b) => a - b);
 }
 function introNew(P) {
-  const list = newTiles(P.ch);
+  const list = newTiles(P.rows.join(''));
   if (!S.seen[0] && !S.seen.t0) list.unshift(0);
   if (list.length) intro(list, true);
 }
@@ -1115,7 +1133,7 @@ const DAY0 = '2026-12-01';
 function dailyGrid(t) {
   const c = S.daily.cache; if (c && c.date === t && c.v === 2) return c.g;
   if (!POOL.length) return flat[E.hashStr(t) % flat.length].L.g;
-  const p = E.dailyPick(POOL.length, t);
+  const p = E.dailyPick(PL.N1, t, PL.dayIds);
   return fromPool(p.idx, p.rot);
 }
 const MON = 'January February March April May June July August September October November December'.split(' ');
@@ -1172,10 +1190,9 @@ function startEndless() {
   G = { mode: 'endless', n };
   show('game');
   if (!S.endless.g && POOL.length) {
-    const q = Math.min(0.96, 0.03 + n * 0.024), L = POOL.length, w = Math.max(6, Math.round(L * 0.05));
     const used = S.endless.used || [], plain = i => POOL[i][0].every(r => /^[.#SE]+$/.test(r));
-    const idx = E.pickNear(L, Math.round(q * (L - 1)), w, used, Math.random, n <= 3 ? plain : null);
-    S.endless.used = used.concat(idx).slice(-80);
+    const idx = PL.pick(PL.endlessAt(n), PL.endlessW, used, Math.random, n <= 3 ? plain : null);
+    S.endless.used = used.concat(idx).slice(-PL.endlessKeep);
     S.endless.g = fromPool(idx, Math.floor(Math.random() * 8)); persist();
   }
   const g = S.endless.g || flat[Math.floor(Math.random() * flat.length)].L.g;
@@ -1199,16 +1216,16 @@ function startTime() {
   nextTimePuzzle();
 }
 // 배운 칸만 있는 판을 먼저 고른다. 비슷한 난이도에 없으면 범위를 조금씩 넓히고, 그래도 없으면 새 칸이 나온다
-function pickTime(L, c) {
+function pickTime(c) {
   const known = i => !newTiles(POOL[i][0].join('')).length, used = new Set(G.used);
-  const count = w => { let n = 0; for (let i = Math.max(0, c - w); i <= Math.min(L - 1, c + w); i++) if (!used.has(i) && known(i)) n++; return n; };
+  const count = w => { let n = 0; for (let i = Math.max(0, c - w); i <= Math.min(PL.L - 1, c + w); i++) if (!used.has(PL.order[i]) && known(PL.order[i])) n++; return n; };
   let w = 3; while (w < 60 && count(w) < 3) w += 3;
-  return E.pickNear(L, c, count(w) ? w : 3, G.used, Math.random, known);
+  return PL.pick(c, count(w) ? w : 3, G.used, Math.random, known);
 }
 let time1 = null; // 첫 판. 시계가 가기 전에 나갔다 와도 같은 판이라 쉬운 판을 고를 수 없다
 function nextTimePuzzle() {
   const L = POOL.length, q = Math.min(0.9, 0.03 + G.solved * 0.05);
-  const { idx, rot } = !G.end && time1 || { idx: L ? pickTime(L, Math.round(q * (L - 1))) : 0, rot: Math.floor(Math.random() * 8) };
+  const { idx, rot } = !G.end && time1 || { idx: L ? pickTime(PL.at(q)) : 0, rot: Math.floor(Math.random() * 8) };
   if (!G.end) time1 = { idx, rot };
   G.used.push(idx);
   const P = E.parse(L ? fromPool(idx, rot) : flat[Math.floor(Math.random() * flat.length)].L.g);
@@ -1430,17 +1447,19 @@ const stopHold = () => { clearTimeout(holdT); clearInterval(holdI); };
 undoBtn.addEventListener('pointerdown', e => { audioInit(); if (G.done || !G.P) return; e.preventDefault(); eraseOne(); holdT = setTimeout(() => { holdI = setInterval(() => { if (!eraseOne()) stopHold(); }, 70); }, 320); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => undoBtn.addEventListener(t, () => { stopHold(); offerSkip(); }));
 undoBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); eraseOne(); } });
-// 처음부터: 되돌리기 횟수를 지우고 새로 도전한다. 본 힌트는 판을 깰 때까지 남는다
+// 처음부터: 되돌리기 1회로 센다(되돌린 직후면 더 세지 않는다). 횟수와 본 힌트는 판을 깰 때까지 남고, 깬 뒤 「다시 하기」로 새로 도전한다
 function reset() {
-  if (G.done || !G.P || (B.path.length < 2 && !G.undos)) return;
+  if (G.done || !G.P || (B.path.length < 2 && !(G.easyUsed && !S.easy))) return;
   const from = B.path[B.path.length - 1];
-  if (B.path.length > REDO_MIN) G.fails = (G.fails || 0) + 2;
+  if (B.path.length > REDO_MIN) G.fails = (G.fails || 0) + 1; // countUndo와 더해 2번
   if (!G.redo && B.path.length > REDO_MIN) setRedo(keepRedo());
-  Object.assign(G, { undos: 0, lastErase: false, hintArm: -1e4, easyUsed: !!S.easy, guard: null });
+  const had = G.undos; if (B.path.length > 1) countUndo();
+  Object.assign(G, { hintArm: -1e4, easyUsed: !!S.easy, guard: null });
   B.ghost = null;
   if (B.path.length > 1) { B.path.length = 1; B.sync(); B.moved(from); }
   sfx.erase(); changed();
   if (G.hints) toast(tr(`힌트를 본 판이라 별은 최대 ${G.hints > 1 ? 1 : 2}개예요`, `Hint used, so up to ${plural(G.hints > 1 ? 1 : 2, 'star')}`));
+  else if (G.mode !== 'time' && had === G.par3 && G.undos > had) toast(tr('「처음부터」도 되돌리기 1회예요. 깬 뒤 「다시 하기」로 별 3개에 도전해요', 'Restart counts as 1 undo. Clear it, then Replay for 3 stars'), 2800);
   offerSkip();
 }
 $('bRedo').addEventListener('click', () => { audioInit(); revive(); });
@@ -1494,8 +1513,20 @@ function win() {
   const after = starTotal(), unl = [...BRUSHES, ...CHARS, ...FXS].filter(it => it.need > before && it.need <= after).map(it => it.name);
   if (unl.length) setTimeout(() => news(tr('새 꾸미기 해금: ', 'New style unlocked: ') + unl.join(', ') + tr(' (꾸미기 · 업적)', ''), 2800), 2200);
   const g = G; // 창이 뜨기 전에 나가거나 다른 판을 시작했으면 띄우지 않는다
-  setTimeout(() => { if (G === g && cur === 'game') showClear(); }, Math.min(1500, 380 + B.path.length * 24) + 300);
+  G.clearT = setTimeout(() => { if (G === g) openClear(); }, Math.min(1500, 380 + B.path.length * 24) + 300);
 }
+let clearAt = 0;
+function openClear() {
+  if (!G.clearT) return;
+  clearTimeout(G.clearT); G.clearT = 0;
+  if (cur === 'game') { clearAt = performance.now(); showClear(); }
+}
+// 깬 뒤 판을 새로 누르면 기다리지 않고 결과를 연다. 마지막 칸까지 그은 손가락을 떼는 것은 누른 것으로 치지 않는다
+let tapDone = false;
+$('cv').addEventListener('pointerdown', () => { tapDone = !!(G.done && G.clearT); }, true); // 마지막 칸을 톡 눌러 깬 것과 구별하려고 긋기보다 먼저 본다
+$('cv').addEventListener('click', () => { if (tapDone) openClear(); tapDone = false; });
+// 연달아 누르다가 막 뜬 창의 버튼까지 누르지 않게 한다
+$('mClear').addEventListener('click', e => { if (performance.now() - clearAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
 function shareText() {
   if (G.mode === 'time') return tr(`한 붓 탈출 · 타임어택\n3분 동안 ${G.solved}판 탈출! (최고 ${S.time.best}판)`, `One Stroke Escape · Time Attack\n${G.solved} solved in 3 minutes! (Best: ${S.time.best})`);
   const t = G.date;
@@ -1676,18 +1707,21 @@ if (CAP() && CAP().App) CAP().App.addListener('backButton', () => {
 async function otaCheck() {
   const U = CAP() && CAP().CapacitorUpdater; if (!U) return;
   try { await U.notifyAppReady(); } catch (e) {}
-  if (!window.OTA_URL) return;
+  if (!window.OTA_URL || !window.OTA_VERIFY) return;
   try {
     const m = await (await fetch(window.OTA_URL + 'latest.json?t=' + Date.now(), { cache: 'no-store' })).json();
     if (!(m.build > (window.APP_BUILD || 0))) return;
+    // 이 앱에 든 공개 키로 서명을 확인한다. 서명이 없거나 다르면 받지 않는다. 주소도 latest.json 것을 믿지 않고 여기서 만든다
+    const at = window.OTA_URL + 'bundles/' + (+m.build), listText = await (await fetch(at + '.json', { cache: 'no-store' })).text();
+    if (!await window.OTA_VERIFY(m, listText, window.OTA_PUB)) return;
     const list = await U.list().catch(() => ({ bundles: [] }));
     let b = (list.bundles || []).find(x => x.version === String(m.build) && x.status !== 'error');
     // 바뀐 파일만 받는다: 앱에 들어 있거나 받아 둔 파일은 지문(SHA-256)이 같으면 다시 받지 않는다. 안 되면 예전처럼 zip을 통째로
-    if (!b && m.files) try {
-      const files = await (await fetch(m.files, { cache: 'no-store' })).json();
-      b = await U.download({ url: m.url, version: String(m.build), manifest: files.map(([n, h]) => ({ file_name: n, file_hash: h, download_url: window.OTA_URL + 'files/' + h + n.slice(n.lastIndexOf('.')) })) });
+    if (!b) try {
+      const files = JSON.parse(listText);
+      b = await U.download({ url: at + '.zip', version: String(m.build), manifest: files.map(([n, h]) => ({ file_name: n, file_hash: h, download_url: window.OTA_URL + 'files/' + h + n.slice(n.lastIndexOf('.')) })) });
     } catch (e) {}
-    if (!b) b = await U.download({ url: m.url, version: String(m.build), checksum: m.checksum }); // 업데이터 9는 zip의 SHA-256이 꼭 필요
+    if (!b) b = await U.download({ url: at + '.zip', version: String(m.build), checksum: m.checksum }); // 업데이터 9는 zip의 SHA-256이 꼭 필요
     await U.next({ id: b.id });
   } catch (e) {}
 }

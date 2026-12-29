@@ -1,7 +1,8 @@
 {
-  "build": 28,
-  "url": "https://shinwb.github.io/one-stroke-escape-ota/bundles/28.zip",
-  "files": "https://shinwb.github.io/one-stroke-escape-ota/bundles/28.json",
-  "checksum": "19ffd2783f746b8c78f475432482e90063d409b6932174d329f5635d0f3579f7",
-  "date": "2026-12-29T07:44:50.084Z"
+  "build": 29,
+  "url": "https://shinwb.github.io/one-stroke-escape-ota/bundles/29.zip",
+  "files": "https://shinwb.github.io/one-stroke-escape-ota/bundles/29.json",
+  "checksum": "981fea63b24512c97d480aad33cfceae96e5910991c223f2a9b87ff631e17c88",
+  "sig": "APFbbXQSWWBOOUS8XNl/AZMo6kNFLgcByLRft1e4/BbatFQCCs5SkjFVE6nVw6wIz3AZvfVU+Ocd864IFtF2Ew==",
+  "date": "2026-12-29T22:15:29.072Z"
 }
