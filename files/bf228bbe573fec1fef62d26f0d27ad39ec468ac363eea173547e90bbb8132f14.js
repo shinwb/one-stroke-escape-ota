@@ -1,4 +1,4 @@
-window.APP_BUILD = 32;
+window.APP_BUILD = 35;
 window.OTA_URL = "https://shinwb.github.io/one-stroke-escape-ota/";
 window.OTA_PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAELWBBV7a/cgdZd0n+rBnicavLPAJ80DAVXG7d2LMwe4a9SO+6Z0x2fOrCa+0x+p4DmFp73uvaZW3AYEFVSA35IQ==";
 (() => {
