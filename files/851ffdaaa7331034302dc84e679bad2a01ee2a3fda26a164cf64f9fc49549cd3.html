@@ -69,11 +69,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ic svg{width:24px;height:24px}
 /* 레벨 선택 */
 #chapNav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex:none}
-#chapNav button{min-height:40px;border-radius:12px;background:var(--panel);font-family:'Black Han Sans',sans-serif;font-size:17px}
+#chapNav button{min-height:40px;border-radius:12px;background:var(--panel);font-family:'Black Han Sans',sans-serif;font-size:17px;padding:0;overflow-wrap:normal}
 #chapNav button.done{background:var(--blue);color:#fff}
 #chapNav button.lock{color:var(--mute);opacity:.6}
 #chapNav button.now{outline:3px solid var(--sun);outline-offset:-3px}
-@media (min-width:620px){#chapNav{grid-template-columns:repeat(13,1fr)}}
 .scrollY{flex:1;overflow-y:auto;display:grid;gap:14px;align-content:start;padding-bottom:20px;-webkit-overflow-scrolling:touch}
 .chap{background:var(--panel);border-radius:20px;padding:14px}
 .ch-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -187,9 +186,23 @@ textarea.share{width:100%;margin-top:10px;font:15px/1.5 'Gowun Dodum',sans-serif
 .grid2>*{flex:1 1 calc(50% - 5px);width:auto;min-width:min-content}
 .ctrl button{flex:1 1 0;min-width:min-content;padding:1px 0}.ctrl #bUndo{flex-grow:1.3}
 .big small{overflow-wrap:anywhere}.row .big{padding-inline:6px}
+.ic{line-height:1}.scrollY{grid-auto-rows:max-content}.lv b,.lv i,.cal b,.cal i,.stamp{white-space:nowrap}
 .sw-row:has(.seg){flex-wrap:wrap}.sw-row:has(.seg)>div:first-child{min-width:min-content;overflow-wrap:normal}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.stars span{transform:none}}
 @media (max-height:680px){#mFin .card{padding:16px 18px 14px}#mFin h2{font-size:27px}#fStage{height:120px;margin:6px 0}#fStage.end{height:144px}#mFin p{margin:5px 0}.fstat{margin-top:8px}.fstat div{padding:6px}.hero h1{font-size:38px}.hero p{display:none}.big{min-height:50px;font-size:19px}.big.sm{min-height:58px}.ctrl button{min-height:50px}}
+/* 태블릿·펼친 폴더블: 판·글자·버튼을 키운다. 조건은 아래 BIG과 같게 */
+@media (min-width:600px) and (min-height:760px){
+.app{max-width:clamp(540px,66dvh,820px)}.view{gap:16px}
+.hero h1{font-size:68px}.hero p{font-size:19px}
+.big{min-height:70px;font-size:25px}.big small{font-size:17px}.big.sm{min-height:86px;font-size:23px}.big.sm small{font-size:16px}.big .mi{width:48px;height:48px;right:14px}.big.sm:has(.mi){padding-right:68px}.chip{font-size:18px;min-height:52px}
+.ic{width:54px;height:54px}.bar h2{font-size:30px}.bar .ttl small{font-size:17px}.hud{font-size:18px}.hud .meter{height:15px}#bRedo{font-size:22px}
+.ctrl button{min-height:68px;font-size:23px}.toast{font-size:18px;top:calc(env(safe-area-inset-top) + 130px)}body[data-v=game] .toast{top:calc(env(safe-area-inset-top) + 72px)}
+#chapNav button{min-height:46px;font-size:19px}.ch-h h3,.cal-h h3{font-size:23px}.ch-h span,.cal-n,.stamp-r>div{font-size:16px}.lv{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}.lv b{font-size:24px}.lv i{font-size:13px}
+.cal button{min-height:62px}.cal b{font-size:20px}.cal i{font-size:12px}.cal>span{font-size:15px}
+.tabs button{font-size:21px}.skins{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.skin{font-size:16px}.skin small{font-size:14px}.ach b{font-size:20px}.ach span{font-size:16px}
+.card{width:min(480px,100%);padding:30px 28px 26px}.card p,.tip{font-size:18px}.row .big{min-height:60px;font-size:22px}.sw-row b{font-size:20px}.sw-row span{font-size:16px}.link{font-size:17px}.privTxt,.privTxt p{font-size:16px}
+}
+@media (min-width:720px) and (min-height:1050px){#chapNav{grid-template-columns:repeat(13,1fr)}}
 </style>
 <script src="ota-version.js"></script>
 </head>
@@ -342,24 +355,28 @@ textarea.share{width:100%;margin-top:10px;font:15px/1.5 'Gowun Dodum',sans-serif
   <h2>개인정보처리방침</h2>
   <div class="privTxt" tabindex="0">
   <div id="privKo" lang="ko">
-    <p>시행일 2026년 12월 22일 · 개발자 퍼즐나잇</p>
+    <p>시행일 2026년 12월 30일 · 개발자 퍼즐나잇</p>
     <p><b>한 붓 탈출은 개인정보를 수집하지 않아요.</b> 회원가입, 광고, 이용 통계 도구가 없어요.</p>
     <h3>기기에 저장하는 것</h3>
     <p>별 개수, 오늘의 퍼즐·무한 모드·타임어택 기록, 풀던 판, 꾸미기·업적, 설정을 이 기기 안에만 저장해요. 개발자에게 보내지 않고, 앱을 삭제하거나 앱 데이터를 지우면 함께 사라져요. 「기록 옮기기」 코드에는 게임 기록만 들어 있고, 직접 복사하거나 보낼 때만 기기 밖으로 나가요.</p>
     <h3>인터넷 사용</h3>
     <p>앱을 켤 때 새 게임 내용이 있는지 GitHub Pages에서 확인하고 내려받아요. 이때 개인정보나 게임 기록은 보내지 않아요. 다만 파일을 제공하는 GitHub이 IP 주소 같은 접속 기록을 남길 수 있어요. 인터넷이 없어도 게임은 그대로 할 수 있어요.</p>
+    <h3>별점 창</h3>
+    <p>장을 끝냈을 때 가끔 뜨는 별점 창은 Google Play가 보여 줘요. 남긴 별점과 후기는 Google Play에 올라가고, 앱은 별점을 남겼는지 알 수 없어요. 남기지 않아도 게임은 똑같아요.</p>
     <h3>제3자 제공과 아동</h3>
     <p>수집하는 정보가 없어서 다른 곳에 제공하지 않아요. 만 14세 미만 이용자의 정보도 수집하지 않아요.</p>
     <h3>바뀔 때와 문의</h3>
     <p>광고처럼 정보를 다루는 기능이 생기면 먼저 이 내용을 고쳐 알려 드려요. 문의는 스토어의 앱 페이지에 있는 개발자 연락처로 보내 주세요.</p>
   </div>
   <div id="privEn" lang="en" hidden>
-    <p>Effective December 22, 2026 · Developer: PuzzleNight</p>
+    <p>Effective December 30, 2026 · Developer: PuzzleNight</p>
     <p><b>One Stroke Escape does not collect any personal information.</b> There are no accounts, ads or analytics tools.</p>
     <h3>Stored on your device</h3>
     <p>Stars, Daily Puzzle, Endless and Time Attack records, unfinished puzzles, styles, achievements and settings are stored only on this device. Nothing is sent to the developer, and it is all removed when you uninstall the app or clear its data. A "Move records" code holds game records only, and leaves the device only when you copy or send it yourself.</p>
     <h3>Internet use</h3>
     <p>When it starts, the app checks GitHub Pages for new game content and downloads it. No personal data or game records are sent. GitHub, which hosts the files, may keep access logs such as IP addresses. The game also works offline.</p>
+    <h3>Rating window</h3>
+    <p>The rating window that sometimes appears after a chapter is shown by Google Play. Ratings and reviews you leave go to Google Play, and the app can't tell whether you left one. The game stays the same either way.</p>
     <h3>Third parties and children</h3>
     <p>Because nothing is collected, nothing is shared with anyone. This includes information about children.</p>
     <h3>Changes and contact</h3>
@@ -416,7 +433,7 @@ const FXS = [
 
 // ---------- 저장 ----------
 const KEY = 'one-stroke-escape-v1';
-const DEF = () => ({ stars: {}, seen: {}, daily: { last: '', streak: 0, best: 0, done: {}, cache: null }, endless: { n: 1, best: 0, g: null }, time: { best: 0 }, sound: 1, music: 1, vib: 1, cb: 0, easy: 0, skin: { brush: 'basic', char: 'sun', fx: 'spark' }, stat: { clears: 0, perfect: 0, nohint: 0, big: 0 }, ach: {}, run: {} });
+const DEF = () => ({ stars: {}, seen: {}, daily: { last: '', streak: 0, best: 0, done: {}, cache: null }, endless: { n: 1, best: 0, g: null }, time: { best: 0 }, sound: 1, music: 1, vib: 1, cb: 0, easy: 0, skin: { brush: 'basic', char: 'sun', fx: 'spark' }, stat: { clears: 0, perfect: 0, nohint: 0, big: 0 }, ach: {}, run: {}, rev: { n: 0, t: 0 } });
 let S = DEF();
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = Object.assign(S, o); } catch (e) {}
 // ---------- 언어 ----------
@@ -746,6 +763,7 @@ let fontN = 0; if (document.fonts) document.fonts.addEventListener('loadingdone'
 const SLOW = 24; // 천천히 깜빡이거나 도는 칸만 있을 때 쉬는 시간(ms). 초당 30~40번 그린다
 
 // ---------- 판 ----------
+const BIG = matchMedia('(min-width:600px) and (min-height:760px)'); // 태블릿: 칸을 더 크게
 class Board {
   constructor(cv, maxS) { this.cv = cv; this.ctx = cv.getContext('2d'); this.maxS = maxS || 84; this.P = null; this.path = []; this.pops = new Map(); this.parts = []; this.celeb = 0; this.ghost = null; this.shake = 0; this.dir = 2; this.trouble = []; }
   set(P) { this.P = P; this.path = [P.start]; this.celeb = 0; this.ghost = null; this.parts = []; this.trouble = []; this.pops.clear(); this.spin = P.portal.some(v => v >= 0); this.sync(); this.fit(); const c = this.center(P.start); this.head = { x: c[0], y: c[1], fx: c[0], fy: c[1], t: 0 }; }
@@ -756,7 +774,7 @@ class Board {
     this.dpr = dpr; this.cw = r.width; this.chh = r.height;
     this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
     if (!this.P) return;
-    const P = this.P; this.s = Math.max(8, Math.floor(Math.min(r.width / P.W, r.height / P.H, this.maxS)));
+    const P = this.P; this.s = Math.max(8, Math.floor(Math.min(r.width / P.W, r.height / P.H, this.maxS * (BIG.matches ? 1.4 : 1))));
     this.ox = (r.width - this.s * P.W) / 2; this.oy = (r.height - this.s * P.H) / 2;
     if (this.head) { const c = this.center(this.path[this.path.length - 1]); this.head.fx = this.head.x = c[0]; this.head.fy = this.head.y = c[1]; }
   }
@@ -1614,7 +1632,7 @@ const TEASE = [null, ['바닥 곳곳에 구멍이 뚫려 있대요', 'Watch your
 function openFin() { // 보여 줄 것이 있으면 창을 띄우고 true
   if (!fin || G.mode !== 'level') return false;
   const { c, end } = fin, go = afterLevel(), next = !end && go >= 0 && flat[go].c === c + 1 && !flat[go].l ? c + 1 : 0;
-  fin = null; Object.assign(finRun, { end, go });
+  fin = null; Object.assign(finRun, { c, end, go });
   const got = flat.reduce((a, f) => a + (f.c === c ? S.stars[f.id] || 0 : 0), 0), max = LV[c].length * 3, all = flat.length * 3, days = Object.keys(S.daily.done).length;
   $('fTitle').textContent = end === 2 ? tr('별을 모두 모았어요!', 'Every star is yours!') : end ? tr('모든 판 탈출!', 'You escaped them all!') : tr(`${c + 1}장 완료!`, `Chapter ${c + 1} clear!`);
   $('fSub').textContent = end ? '' : CHAPTERS[c].name;
@@ -1636,15 +1654,25 @@ function openFin() { // 보여 줄 것이 있으면 창을 띄우고 true
   sfx.win(); buzz(end ? [30, 110, 30, 110, 60] : [20, 110, 40]);
   return true;
 }
+// 별점 창(구글 플레이가 띄운다): 3장부터 장을 끝낸 축하 창이나 엔딩을 닫을 때 부른다. 60일에 한 번, 모두 세 번까지
+// 구글 규칙: 부르기 전에 의견을 묻지 말 것, 별점 버튼을 만들지 말 것. 창이 떴는지, 별점을 줬는지는 알 수 없다
+const REV_GAP = 60 * 864e5, REV_MAX = 3;
+function askReview({ c, end }) {
+  const C = window.Capacitor, r = S.rev || { n: 0, t: 0 }, now = Date.now();
+  if (!end && c < 2 || r.n >= REV_MAX || (r.n && Math.abs(now - r.t) < REV_GAP)) return;
+  if (!(C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable('InAppReview') && CAP().InAppReview) || navigator.onLine === false) return;
+  S.rev = { n: r.n + 1, t: now }; persist();
+  try { CAP().InAppReview.requestReview().catch(() => {}); } catch (e) {} // 실패해도 게임은 그대로 이어진다
+}
 function closeFin() { $('mFin').hidden = true; finRun.on = false; sfx.click(); }
 $('mFin').addEventListener('click', e => { if (performance.now() - finAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('fGo').addEventListener('click', () => {
-  closeFin();
+  closeFin(); askReview(finRun);
   if (finRun.end === 2) return startEndless();
   if (finRun.end) return startLevel(finRun.hunt, true);
   startLevel(finRun.go);
 });
-$('fList').addEventListener('click', () => { closeFin(); show(finRun.end ? 'menu' : 'select'); });
+$('fList').addEventListener('click', () => { closeFin(); askReview(finRun); show(finRun.end ? 'menu' : 'select'); });
 let clearAt = 0;
 function openClear() {
   if (!G.clearT) return;
@@ -1759,7 +1787,7 @@ $('pClose').addEventListener('click', () => { sfx.click(); $('mPriv').hidden = t
 $('sClose').addEventListener('click', () => { sfx.click(); $('mSet').hidden = true; });
 $('sReset').addEventListener('click', () => {
   if (!resetArm) { resetArm = 1; $('sReset').textContent = tr('정말 지울까요? 한 번 더 누르면 지워져요', 'Erase everything? Tap again'); return; }
-  const keep = { lang: S.lang, sound: S.sound, music: S.music, vib: S.vib, cb: S.cb, easy: S.easy };
+  const keep = { rev: S.rev, lang: S.lang, sound: S.sound, music: S.music, vib: S.vib, cb: S.cb, easy: S.easy };
   clearTimeout(runT); runT = 0; G = { mode: 'level' };
   S = Object.assign(DEF(), keep); persist();
   $('mSet').hidden = true; toast(tr('진행을 초기화했어요', "Progress has been reset")); show('menu');
